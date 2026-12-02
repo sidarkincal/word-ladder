@@ -186,6 +186,12 @@ a{color:inherit}
 .box{margin-top:10px;border-top:1px solid var(--line)}
 .box summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
 .box textarea{width:100%;min-height:150px;font:600 15px/1.35 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff;white-space:pre;resize:vertical}
+.missed{margin-top:16px;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 3px 0 var(--line)}
+.missed h3{font:800 17px/1.25 var(--font);margin:0}
+.missed p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.missed ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 12px}
+.missed li a{display:flex;text-decoration:none;border-radius:8px;padding:2px}
+.missed li a:hover{background:#fff}
 .rank{margin:4px 0 6px;padding-left:1.4em}
 .rank li{padding:4px 0}
 .rank b{color:var(--c)}
@@ -405,6 +411,7 @@ body.kb .dtop{padding:8px 12px}
     <button class="btn light" id="shareBtn" type="button">Sonucu kopyala</button>
   </div>
   <p class="copynote" id="copyNote" aria-live="polite"></p>
+  <section class="missed hide" id="missed" aria-labelledby="missedT"><h3 id="missedT"></h3><p id="missedP"></p><ul id="missedL"></ul></section>
   <dl class="facts" id="facts"></dl>
   <button class="btn dark block" id="home1" type="button" style="margin-top:16px">Ana menü</button>
  </div>
@@ -492,6 +499,12 @@ const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); re
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 /* Türkçe bulunma eki: Ece'de, Can'da, Ahmet'te, Oyuncu 3'te */
+/* Türkçe ayrılma eki: ADAM'dan, KALE'den, KAŞIK'tan */
+function abl(w) {
+  const s = norm(w), last = s.slice(-1);
+  const v = [...s].reverse().find(ch => "aeıioöuü".includes(ch)) || "e";
+  return `${up(w)}'${"çfhkpsşt".includes(last) ? "t" : "d"}${"aıou".includes(v) ? "a" : "e"}n`;
+}
 function loc(name) {
   const s = norm(name), last = s.slice(-1);
   const digits = { "0":"a","1":"e","2":"e","3":"e","4":"e","5":"e","6":"a","7":"e","8":"e","9":"a" }, hard = { "3":1,"4":1,"5":1 };
@@ -741,7 +754,8 @@ function eliminate(reason, by) {
   else text = reason === "time" ? `${name} elendi: süresi doldu.` : reason === "quit" ? `${name} pes etti ve elendi.` :
     `Kilit! ${S.names[by]}, ${W} ile ${name} oyuncusunu kilitledi. ${name} elendi.`;
   if (reason === "stuck" && by !== S.bot) ST.locks++;
-  S.out.push({ p, text, reason }); S.chain.push({ sys: text }); clearHint();
+  const at = cur(), opts = at && reason !== "stuck" ? moves(at, S.used) : [];
+  S.out.push({ p, text, reason, at, opts }); S.chain.push({ sys: text }); clearHint();
   if (aliveCount() <= 1) { finish(); return; }
   S.turn = nextAlive(p);
   let extra = "";
@@ -781,6 +795,26 @@ function shareVersus(winner) {
   const cut = rows.length > 14 ? ["⋮", ...rows.slice(-14)] : rows;
   return [head, res, "", ...cut].join("\n");
 }
+function missedBox() {
+  const box = $("missed"), last = S.out[S.out.length - 1];
+  box.classList.add("hide");
+  if (!last || !last.at || last.p === S.bot) return;
+  const me = S.bot >= 0, name = S.names[last.p];
+  box.style.setProperty("--c", COLORS[last.p]);
+  if (last.reason === "stuck") {
+    $("missedT").textContent = me ? `${abl(last.at)} hamle yoktu` : `${name} için ${abl(last.at)} hamle yoktu`;
+    $("missedP").textContent = "Bu kelimeden tek taşla yapılabilecek kullanılmamış kelime kalmamıştı; kilitlendi.";
+    $("missedL").innerHTML = ""; box.classList.remove("hide"); return;
+  }
+  if (!last.opts.length) return;
+  const common = new Set(COMMON);
+  const sorted = [...last.opts].sort((a, b) => (common.has(b) - common.has(a)) || a.localeCompare(b, "tr"));
+  const shown = sorted.slice(0, 12);
+  $("missedT").textContent = me ? `${abl(last.at)} şunları yazabilirdin` : `${name}, ${abl(last.at)} şunları yazabilirdi`;
+  $("missedP").textContent = `Toplam ${last.opts.length} seçenek vardı${last.opts.length > shown.length ? `; en bilinen ${shown.length} tanesi aşağıda` : ""}. Anlamı için kelimeye dokun.`;
+  $("missedL").innerHTML = shown.map(x => `<li><a class="tiles sm" href="${tdk(x)}" target="_blank" rel="noopener" aria-label="${esc(up(x))}; anlamı TDK Sözlük'te açılır">${tiles(x, { ch: diffIdx(x, last.at) })}</a></li>`).join("");
+  box.classList.remove("hide");
+}
 function finish() {
   stopAll();
   const winner = S.alive.indexOf(true);
@@ -789,6 +823,7 @@ function finish() {
   $("win").textContent = winner >= 0 ? (S.bot >= 0 ? (winner === S.bot ? "Bilgisayar kazandı" : "Kazandın!") : `${S.names[winner]} kazandı!`) : "Kazanan yok";
   const words = S.chain.filter(e => !e.sys).length, plays = S.chain.filter(e => !e.sys && e.p >= 0).length;
   const hintTxt = !S.hmax ? "kapalı" : S.names.map((n,i) => i === S.bot ? null : (S.bot >= 0 ? `${S.used_h[i]}` : `${n} ${S.used_h[i]}`)).filter(Boolean).join(" · ");
+  missedBox();
   $("facts").innerHTML = `<div><dt>Merdiven</dt><dd>${words}<small>basamak</small></dd></div><div><dt>Hamle</dt><dd>${plays}<small>toplam</small></dd></div><div><dt>İpucu</dt><dd style="font-size:${S.bot>=0||!S.hmax?22:14}px">${esc(hintTxt)}<small>${S.hmax ? "kullanılan" : ""}</small></dd></div>`;
   const order = (winner >= 0 ? [{ p: winner }] : []).concat([...S.out].reverse());
   $("rankWrap").classList.toggle("hide", S.names.length < 3);
