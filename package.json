@@ -1,0 +1,18 @@
+{
+  "name": "word-ladder",
+  "private": true,
+  "description": "Kelime Merdiveni: tarayıcı oyunu ve gerçek zamanlı çok oyunculu sunucu",
+  "workspaces": [
+    "packages/core",
+    "apps/server"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build -w @word-ladder/core && npm run build -w @word-ladder/server",
+    "test": "npm run build && npm test -w @word-ladder/core && npm test -w @word-ladder/server",
+    "start": "npm start -w @word-ladder/server",
+    "demo": "npm run demo -w @word-ladder/server"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@word-ladder/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kelime Merdiveni gerçek zamanlı çok oyunculu sunucusu (NestJS + socket.io, bellek içi odalar)",
+  "type": "module",
+  "main": "./dist/src/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/main.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=20000 \"dist/test/**/*.test.js\"",
+    "demo": "node dist/scripts/demo.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/platform-socket.io": "^12.6.3",
+    "@nestjs/websockets": "^12.6.3",
+    "@word-ladder/core": "0.1.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "socket.io-client": "^4.8.4",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+**/node_modules
+**/dist
+.git
+index.html
+ekran-goruntusu.png
+docs
+*.md

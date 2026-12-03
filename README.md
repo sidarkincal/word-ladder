@@ -36,3 +36,15 @@ Kelimeler TDK tabanlı iki açık listeden alınmış, özel isimleri ayıklanm�
 ## Çalıştırma
 
 Kurulum gerekmez: `index.html` dosyasını tarayıcıda açman yeterli. Sözlük dosyanın içine gömülüdür.
+
+## Çevrimiçi çok oyunculu sunucu (geliştiriliyor)
+
+Gerçek zamanlı çok oyunculu altyapı `packages/core` (kurallar) ve `apps/server` (NestJS + socket.io) altında.
+Şimdilik tek sunucu ve bellek içi odalarla çalışıyor; tarayıcıdaki oyun henüz sunucuya bağlı değil.
+
+```bash
+npm install && npm test   # kural ve uçtan uca testler
+npm run demo              # botlar sunucu üzerinden birbirine karşı oynar
+```
+
+Protokol, ortam değişkenleri ve eşzamanlılık garantileri: [docs/ONLINE.md](docs/ONLINE.md)
