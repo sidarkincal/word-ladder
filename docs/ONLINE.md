@@ -70,6 +70,23 @@ Node.js 22 veya üstü gerekir. `GET /health` → `{ ok, protocol, uptimeSec, se
 | `LOG` | açık | `LOG=0` günlüğü kapatır |
 | `WEB_INDEX` | depodaki `index.html` | `/` adresinde sunulacak oyun dosyası |
 
+## Render'da yayınlama
+
+Depodaki `render.yaml` Render'a sunucuyu nasıl kuracağını söyler: Docker ile, ücretsiz planda, Frankfurt bölgesinde, `online-sunucu` dalından.
+
+1. https://dashboard.render.com adresine GitHub hesabıyla gir.
+2. **New → Blueprint**'i seç, `sidarkincal/word-ladder` reposunun yanındaki **Connect**'e bas (repo listede yoksa Render'ın GitHub uygulamasına bu repoya erişim ver).
+3. Formda Blueprint'e bir ad ver, dal olarak `online-sunucu`'yu seç. Render `render.yaml`'ı okuyup `kelime-merdiveni` servisini listeler; **Deploy Blueprint** ile onayla.
+4. Derleme bitince servis adresi `https://kelime-merdiveni.onrender.com` olur. Oyun ve çevrimiçi mod doğrudan bu adreste açılır. Durum kontrolü: `/health`.
+
+Ad alınmışsa Render adresin sonuna ek koyar. O durumda `web/template.html` içindeki `PUBLIC_SERVER` sabitini gerçek adresle değiştirip `npm run build:web` çalıştır; GitHub Pages'teki oyun bu adrese bağlanır.
+
+Ücretsiz planın davranışı:
+- 15 dakika trafik gelmezse servis uyur; sonraki ilk istek yaklaşık bir dakika bekletir. Maç sırasındaki hamle mesajları trafik sayılır.
+- Render servisi her an yeniden başlatabilir; odalar bellekte durduğu için o an açık odalar kapanır.
+- Bu dala her push otomatik yeniden yayın başlatır (`autoDeployTrigger: commit`); yayın sırasında da açık odalar kapanır.
+- Dal `main`'e birleştiğinde `render.yaml`'daki `branch` değerini `main` yap.
+
 ## Protokol (socket.io, sürüm 1)
 
 İstemci bağlanırken `auth: { protocol: 1, token? }` gönderir. Sunucu önce `session` olayıyla

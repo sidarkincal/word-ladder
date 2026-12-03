@@ -1131,11 +1131,16 @@ const OSET = load("km-online", {});
 const tokenGet = () => { try { return sessionStorage.getItem("km-online-token") || undefined; } catch (e) { return undefined; } };
 const tokenSet = (t) => { try { sessionStorage.setItem("km-online-token", t); } catch (e) {} };
 const ONL = { sock: null, session: null, room: null, offset: 0, tick: null, server: "", ioFrom: "", lastTurnId: 0, lastWordKey: "", hint: null, quitSure: false, resume: false };
+// İnternetteki sunucu (Render). GitHub Pages'ten açılan oyun buna bağlanır.
+const PUBLIC_SERVER = "https://kelime-merdiveni.onrender.com";
 function defaultServer() {
   if (OSET.server) return OSET.server;
-  const local = ["localhost", "127.0.0.1"].includes(location.hostname) || location.port === "3000";
-  return location.protocol.startsWith("http") && local ? location.origin : "http://localhost:3000";
+  if (location.hostname.endsWith("github.io")) return PUBLIC_SERVER;
+  // Sayfayı sunucunun kendisi veriyorsa (Render adresi, localhost:3000, ağdaki IP) aynı adrese bağlan.
+  if (location.protocol.startsWith("http")) return location.origin;
+  return "http://localhost:3000";
 }
+const isLocalServer = (s) => /^https?:\/\/(localhost|127\.0\.0\.1|\d+\.\d+\.\d+\.\d+)(:\d+)?$/.test(s);
 const meId = () => ONL.session?.playerId;
 function connState(text, cls = "") { const el = $("oConn"); el.textContent = text; el.className = "conn " + cls; }
 function oMsg(id, text, cls = "err") { const el = $(id); el.textContent = text; el.className = "msg" + (text ? " " + cls : ""); }
@@ -1155,7 +1160,12 @@ async function onlineConnect(server = defaultServer()) {
   ONL.server = server; $("oServer").value = server;
   connState("Sunucuya bağlanılıyor…");
   try { await loadIo(server); }
-  catch { connState(`Sunucuya ulaşılamadı (${server}). Sunucu açık mı?`, "off"); return; }
+  catch {
+    connState(isLocalServer(server)
+      ? `Sunucuya ulaşılamadı (${server}). Sunucu açık mı?`
+      : `Sunucuya ulaşılamadı (${server}). Sunucu uyuyorsa uyanması bir dakika sürebilir; biraz sonra tekrar dene.`, "off");
+    return;
+  }
   if (ONL.sock) { ONL.sock.removeAllListeners(); ONL.sock.close(); }
   const sock = ONL.sock = window.io(server, { auth: (cb) => cb({ protocol: PROTOCOL, token: tokenGet() }), transports: ["websocket", "polling"] });
   sock.on("connect", () => connState("Sunucuya bağlı", "on"));

@@ -49,4 +49,6 @@ npm install && npm run build && npm start
 Sonra **http://localhost:3000** → **Çevrimiçi** → oda kur; ikinci bir sekmeden kodla katıl.
 `npm test` kural ve uçtan uca testleri, `npm run demo` botların sunucu üzerinden birbirine karşı oynadığı maçı çalıştırır.
 
+İnternette yayınlamak için depoda Render ayarı (`render.yaml`) var; adımlar [docs/ONLINE.md](docs/ONLINE.md#renderda-yayınlama) içinde.
+
 Protokol, ortam değişkenleri ve eşzamanlılık garantileri: [docs/ONLINE.md](docs/ONLINE.md)

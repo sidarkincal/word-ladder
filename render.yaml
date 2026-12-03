@@ -1,0 +1,22 @@
+# Render Blueprint: Kelime Merdiveni çok oyunculu sunucusu
+# Belge: https://render.com/docs/blueprint-spec
+#
+# Sunucu oyunun kendisini de verir: https://kelime-merdiveni.onrender.com
+# Ücretsiz planda 15 dk trafik yoksa uyur, ilk açılış ~1 dk sürer.
+# Odalar bellekte tutulur; yeniden başlatmada açık odalar kapanır.
+
+services:
+  - type: web
+    name: kelime-merdiveni
+    runtime: docker
+    plan: free
+    region: frankfurt        # Türkiye'ye en yakın Render bölgesi; sonradan değiştirilemez
+    branch: online-sunucu    # Dal main'e birleşince "main" yapın
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "3000"         # Dockerfile'daki HEALTHCHECK ile aynı port
+      - key: CORS_ORIGINS
+        value: https://sidarkincal.github.io
