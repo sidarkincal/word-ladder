@@ -1,14 +1,35 @@
 # Çevrimiçi çok oyunculu altyapı
 
-Kelime Merdiveni'nin gerçek zamanlı çok oyunculu sunucusu. Bu ilk sürümün kapsamı bilerek dar tutuldu:
-**tek sunucu, odalar bellekte, Redis ve veritabanı yok.** Tarayıcıdaki oyun (`index.html`) henüz bu sunucuya bağlanmıyor.
+Kelime Merdiveni'nin gerçek zamanlı çok oyunculu sunucusu ve tarayıcıdaki **Çevrimiçi** modu. Bu ilk sürümün kapsamı
+bilerek dar tutuldu: **tek sunucu, odalar bellekte, Redis ve veritabanı yok.**
+
+## Tarayıcıda denemek
+
+```bash
+npm install
+npm run build
+npm start                 # http://localhost:3000
+```
+
+1. Tarayıcıda **http://localhost:3000** adresini aç ve ana menüden **Çevrimiçi**'yi seç.
+2. Adını yaz, **Oda kur**'a bas. Ekranda 5 karakterlik oda kodu çıkar; **Davet linki** ile kopyalayabilirsin.
+3. **Aynı tarayıcıda yeni bir sekme** aç (her sekme ayrı oyuncudur), linki yapıştır ya da Çevrimiçi → kodla katıl.
+4. Ev sahibi **Maçı başlat**'a basar. Sıra kimdeyse onun ekranında giriş açılır, diğerlerinde "Sıra Ece'de" yazar.
+
+Telefonla denemek için: bilgisayar ve telefon aynı ağdaysa telefonda `http://<bilgisayarın-yerel-IP'si>:3000` adresini aç.
+Sayfa sunucudan geldiği için ek ayar gerekmez. Sekme yenilenirse oyuncu aynı kimlikle odasına döner.
+
+Sunucu, depodaki `index.html`'i `/` adresinde sunar ve socket.io istemcisini `/socket.io/socket.io.min.js` üzerinden verir.
+Oyun GitHub Pages gibi başka bir adreste açılırsa, Çevrimiçi ekranındaki **Sunucu adresi** alanına sunucunun HTTPS adresi
+yazılmalı ve o adres sunucunun `CORS_ORIGINS` listesinde olmalı.
 
 ## Yapı
 
 ```
-packages/core   Kurallar, sözlük, protokol tipleri (saf TypeScript, yan etkisiz)
-apps/server     NestJS + socket.io sunucusu
-docs/ONLINE.md  Bu doküman
+packages/core      Kurallar, sözlük, protokol tipleri (saf TypeScript, yan etkisiz)
+apps/server        NestJS + socket.io sunucusu
+web/template.html  Tarayıcı oyununun kaynağı; npm run build:web sözlüğü gömüp kökteki index.html'i üretir
+docs/ONLINE.md     Bu doküman
 ```
 
 - **Kurallar tek yerde:** `packages/core` içindeki `reduce(dict, state, action, rng)` saf bir fonksiyondur. Bir hamlenin geçerli olup olmadığına ve sonucunun ne olacağına yalnızca o karar verir. Sunucu durumu saklar, süreleri tutar ve değişikliği yayınlar. İleride tarayıcı da aynı paketi kullanabilir.
@@ -47,6 +68,7 @@ Node.js 22 veya üstü gerekir. `GET /health` → `{ ok, protocol, uptimeSec, se
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_MS` | `20` / `5000` | Soket başına istek sınırı |
 | `TIME_SCALE` | `1` | **Yalnızca test için.** Tüm süreleri çarpar |
 | `LOG` | açık | `LOG=0` günlüğü kapatır |
+| `WEB_INDEX` | depodaki `index.html` | `/` adresinde sunulacak oyun dosyası |
 
 ## Protokol (socket.io, sürüm 1)
 
@@ -106,6 +128,5 @@ Hata mesajları Türkçedir ve doğrudan gösterilebilir.
 
 ## Sonraki adımlar
 
-1. `index.html`'e "Çevrimiçi" modu: oda kur, kodla katıl, `room:state`'e göre çiz.
-2. Sunucuyu WebSocket destekleyen bir yere taşımak (Render, Fly.io, Railway, VPS) ve `CORS_ORIGINS`'i ayarlamak.
-3. Gerekirse Redis (çoklu sunucu) ve PostgreSQL (hesaplar, maç geçmişi).
+1. Sunucuyu WebSocket destekleyen bir yere taşımak (Render, Fly.io, Railway, VPS) ve `CORS_ORIGINS`'i ayarlamak.
+2. Gerekirse Redis (çoklu sunucu) ve PostgreSQL (hesaplar, maç geçmişi).

@@ -10,9 +10,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build -w @word-ladder/core && npm run build -w @word-ladder/server",
+    "build": "npm run build -w @word-ladder/core && npm run build -w @word-ladder/server && npm run build:web",
     "test": "npm run build && npm test -w @word-ladder/core && npm test -w @word-ladder/server",
     "start": "npm start -w @word-ladder/server",
-    "demo": "npm run demo -w @word-ladder/server"
+    "demo": "npm run demo -w @word-ladder/server",
+    "build:web": "node scripts/build-web.mjs"
   }
 }

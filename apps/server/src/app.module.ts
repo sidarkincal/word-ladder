@@ -5,13 +5,14 @@ import { GameGateway } from "./game/game.gateway.js";
 import { RoomsService } from "./game/rooms.service.js";
 import { SessionsService } from "./game/sessions.service.js";
 import { HealthController } from "./health.controller.js";
+import { WebController } from "./web.controller.js";
 
 @Module({})
 export class AppModule {
   static forRoot(config: ServerConfig, rng: () => number = Math.random): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController],
+      controllers: [HealthController, WebController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: DICTIONARY, useFactory: () => loadDefaultDictionary() },

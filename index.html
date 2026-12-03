@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#e8e7ec">
 <meta name="description" content="Kelime Merdiveni: Türkçe word ladder. Her hamlede tek harf değişir; bilgisayara karşı, arkadaşlarla ya da günlük bulmaca.">
 <title>Kelime Merdiveni</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23ffd21a'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%233a1838'%3EK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,600;100,700;100,800;100,900;112,900&display=swap" rel="stylesheet">
@@ -220,6 +221,28 @@ a{color:inherit}
 .sheet ul{padding-left:1.2em;margin:8px 0 0}.sheet li{margin:8px 0}
 .sheetnav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
 
+/* ---------- çevrimiçi ---------- */
+.conn{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;font-weight:700;color:var(--mute)}
+.conn::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.conn.on::before{background:var(--good)}
+.conn.off{color:var(--bad)}.conn.off::before{background:var(--bad)}
+.ocards{display:grid;gap:12px;margin-top:14px}
+.ocard{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 3px 0 var(--line)}
+.ocard h3{font:800 19px/1.2 var(--font);margin:0 0 6px}
+.ocard .field:first-of-type{margin-top:8px}
+#oCode{letter-spacing:.3em}
+.codebox{background:var(--plum);color:#fff;border-radius:20px;padding:16px;display:grid;gap:12px;justify-items:center;margin-top:6px;box-shadow:0 4px 0 #24071f}
+.codebox .lab{color:#eadbe9;font-weight:800;font-size:14px}
+.codebox .tiles{gap:6px}
+.codebox .tile{--s:min(52px,calc((min(100vw,460px) - 96px) / 5))}
+.codebox .ghost{border-color:#ffffff4d;color:#fff}
+.codebox .copyok{min-height:18px;font-size:14px;font-weight:700;color:var(--yellow)}
+.lobbylist{flex-direction:column;overflow:visible;margin-top:8px}
+.lobbylist li{justify-content:flex-start}
+.lobbylist li em{margin-left:auto}
+.owait{font-weight:700;margin:14px 0 10px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--table2);padding:1px 5px;border-radius:5px}
+
 /* klavye açıkken sıkıştır */
 body.kb .players,body.kb .dmeta,body.kb .sub{display:none}
 body.kb .top{min-height:48px}
@@ -244,7 +267,10 @@ body.kb .dtop{padding:8px 12px}
   .hero p{font-size:18px}
   .rack.demo{display:block;margin:0 0 14px;width:420px}
   .rack.demo .tile{--s:84px}
-  .modes{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px;gap:18px;align-items:stretch}
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;gap:16px;align-items:stretch}
+  .mode{min-height:170px}
+  .ocards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #online{max-width:none}
   .mode{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;padding:22px;min-height:210px;align-items:start}
   .mode .ic{grid-column:1;grid-row:1;justify-content:flex-start;margin-bottom:14px}
   .mode b{grid-column:1;grid-row:2;font-size:24px}
@@ -264,7 +290,7 @@ body.kb .dtop{padding:8px 12px}
   .names{grid-template-columns:repeat(3,minmax(0,1fr))}
   .startbar{position:static;background:none;max-width:420px}
   /* maç, günlük, maç sonu: iki sütun */
-  #game:not(.hide),#daily:not(.hide),#end:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;align-items:start}
+  #game:not(.hide),#daily:not(.hide),#end:not(.hide),#oGame:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;align-items:start}
   .gmain{display:block}
   .gside{display:block;position:sticky;top:20px;background:var(--card);border-radius:22px;padding:18px 18px 12px;box-shadow:0 4px 0 var(--line);max-height:calc(100dvh - 40px);overflow:auto}
   .sidehead{display:block;font:800 16px var(--font);color:var(--mute);margin:0 0 10px}
@@ -334,6 +360,10 @@ body.kb .dtop{padding:8px 12px}
     <button class="mode" type="button" data-go="local">
       <span class="tiles xs ic" aria-hidden="true"><span class="tile">B</span><span class="tile new">İ</span><span class="tile">Z</span></span>
       <b>Arkadaşlarla</b><span class="desc">2–6 kişi · aynı telefonda sırayla</span><span class="go" aria-hidden="true">→</span>
+    </button>
+    <button class="mode" type="button" id="oGo">
+      <span class="tiles xs ic" aria-hidden="true"><span class="tile">O</span><span class="tile new">D</span><span class="tile">A</span></span>
+      <b>Çevrimiçi</b><span class="desc" id="oDesc">Oda kur ya da kodla katıl · herkes kendi telefonundan</span><span class="go" aria-hidden="true">→</span>
     </button>
     <button class="mode daily" type="button" id="dGo">
       <b id="dTitle">Günlük bulmaca</b><span class="desc" id="dDesc"></span>
@@ -464,6 +494,112 @@ body.kb .dtop{padding:8px 12px}
   <button class="linkbtn" id="dGive" type="button">Çözümü göster</button>
  </aside>
 </section>
+
+<!-- ÇEVRİMİÇİ -->
+<section id="online" class="hide" aria-label="Çevrimiçi">
+  <p class="conn" id="oConn" role="status"></p>
+
+  <div id="oEntry">
+    <div class="field"><label class="lab" for="oName">Adın</label><input class="txt" id="oName" maxlength="14" autocomplete="off" placeholder="Örneğin Ece"></div>
+    <div class="ocards">
+      <div class="ocard">
+        <h3>Kodla katıl</h3>
+        <p class="small" style="margin:0 0 10px">Arkadaşının verdiği 5 karakterlik kodu yaz.</p>
+        <form class="entry" id="oJoinForm" autocomplete="off" novalidate>
+          <label class="sr" for="oCode">Oda kodu</label>
+          <input class="word" id="oCode" maxlength="5" placeholder="KOD" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button class="btn" type="submit">Katıl</button>
+        </form>
+      </div>
+      <div class="ocard">
+        <h3>Oda kur</h3>
+        <fieldset class="field"><legend>En fazla oyuncu</legend><div class="seg" id="g-omp"></div></fieldset>
+        <fieldset class="field"><legend>Harf sayısı</legend><div class="seg" id="g-oln"></div></fieldset>
+        <fieldset class="field"><legend>Hamle süresi</legend><div class="seg" id="g-otm"></div></fieldset>
+        <fieldset class="field"><legend>Başlangıç kelimesi</legend><div class="seg" id="g-ost"></div></fieldset>
+        <fieldset class="field"><legend>Kişi başı ipucu hakkı</legend><div class="seg" id="g-ohn"></div></fieldset>
+        <button class="btn block" id="oCreate" type="button" style="margin-top:16px">Oda kur</button>
+      </div>
+    </div>
+    <p class="msg" id="oMsg" aria-live="assertive"></p>
+    <details class="box"><summary>Sunucu adresi</summary>
+      <form class="entry" id="oServerForm" autocomplete="off" novalidate style="margin-bottom:8px">
+        <label class="sr" for="oServer">Sunucu adresi</label>
+        <input class="txt" id="oServer" inputmode="url" spellcheck="false">
+        <button class="btn light" type="submit">Bağlan</button>
+      </form>
+      <p class="small">Sunucuyu kendi bilgisayarında <code>npm start</code> ile açtıysan oyunu <b>http://localhost:3000</b> adresinden açman yeterli; adres kendiliğinden gelir.</p>
+    </details>
+  </div>
+
+  <div id="oLobby" class="hide">
+    <div class="codebox">
+      <span class="lab">Oda kodu</span>
+      <div class="tiles" id="oCodeTiles" aria-live="polite"></div>
+      <div class="acts" style="justify-content:center;margin:0">
+        <button class="ghost" id="oCopyCode" type="button">Kodu kopyala</button>
+        <button class="ghost" id="oCopyLink" type="button">Davet linki</button>
+      </div>
+      <span class="copyok" id="oCopyNote" aria-live="polite"></span>
+    </div>
+    <p class="small" id="oLobbyInfo"></p>
+    <h2 class="sidehead" style="display:block;margin-top:16px">Oyuncular</h2>
+    <ul class="players lobbylist" id="oMembers" aria-label="Odadaki oyuncular"></ul>
+    <p class="owait" id="oWait"></p>
+    <button class="btn block" id="oStart" type="button">Maçı başlat</button>
+    <p class="msg" id="oLobbyMsg" aria-live="assertive"></p>
+    <button class="linkbtn" id="oLeave" type="button">Odadan çık</button>
+  </div>
+
+  <div id="oGame" class="hide">
+   <div class="gmain">
+    <div id="oPlayArea">
+      <div class="turn">
+        <span class="dot" aria-hidden="true"></span>
+        <strong id="oWho" aria-live="polite"></strong>
+        <span class="secs" id="oSecs"></span>
+      </div>
+      <div class="tbar" id="oTimer" role="progressbar" aria-label="Kalan süre" aria-valuemin="0" aria-valuemax="100"><i id="oBar"></i></div>
+      <p class="sub" id="oSub"></p>
+    </div>
+    <p class="notice hide" id="oNotice" role="alert"></p>
+    <div id="oResult" class="result hide">
+      <h2 id="oWin"></h2>
+      <p class="why" id="oWhy"></p>
+      <div class="cta">
+        <button class="btn" id="oRematch" type="button">Rövanş</button>
+        <button class="btn light" id="oLeave2" type="button">Odadan çık</button>
+      </div>
+      <p class="small" id="oRematchInfo"></p>
+      <section class="missed hide" id="oMissed" aria-labelledby="oMissedT"><h3 id="oMissedT"></h3><p id="oMissedP"></p><ul id="oMissedL"></ul></section>
+    </div>
+    <div class="rack"><div class="tiles" id="oBoard"></div></div>
+    <div id="oInput">
+      <div class="tiles sm prev" id="oPrev" aria-hidden="true"></div>
+      <form class="entry" id="oForm" autocomplete="off" novalidate>
+        <label class="sr" for="ow">Yeni kelime</label>
+        <input class="word" id="ow" maxlength="6" inputmode="text" enterkeyhint="send" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-describedby="oGameMsg">
+        <button class="btn" type="submit" id="oSend">Oyna</button>
+      </form>
+      <p class="msg" id="oGameMsg" aria-live="assertive"></p>
+      <p class="hintline" id="oHintLine" aria-live="polite"></p>
+      <div class="acts">
+        <button class="ghost" id="oHint" type="button">İpucu</button>
+        <button class="ghost" id="oQuit" type="button">Pes et</button>
+        <span class="count" id="oCount"></span>
+      </div>
+    </div>
+   </div>
+   <aside class="gside" aria-label="Oyuncular ve merdiven">
+    <h2 class="sidehead">Oyuncular</h2>
+    <ul class="players" id="oChips" aria-label="Oyuncular"></ul>
+    <details class="hist" open>
+      <summary><h2>Merdiven</h2><span id="oHistN"></span></summary>
+      <ol class="ladder" id="oLadder"></ol>
+    </details>
+   </aside>
+  </div>
+</section>
 </div>
 
 <!-- NASIL OYNANIR -->
@@ -593,8 +729,13 @@ const GROUPS = {
   tm: [["0","Süresiz"],["15","15 sn"],["30","30 sn"],["60","60 sn"]],
   st: [["rand","Rastgele"],["pick","İlk oyuncu seçer"]],
   hn: [["0","Yok"],["1","1"],["2","2"],["3","3"],["5","5"]],
+  omp: [["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]],
+  oln: [["3","3 harf"],["4","4 harf"],["5","5 harf"],["6","6 harf"]],
+  otm: [["0","Süresiz"],["15","15 sn"],["30","30 sn"],["60","60 sn"]],
+  ost: [["rand","Rastgele"],["pick","İlk oyuncu seçer"]],
+  ohn: [["0","Yok"],["1","1"],["2","2"],["3","3"],["5","5"]],
 };
-const DEF = { bd: "orta", pc: "2", ln: "4", tm: "30", st: "rand", hn: "3" };
+const DEF = { bd: "orta", pc: "2", ln: "4", tm: "30", st: "rand", hn: "3", omp: "4", oln: "4", otm: "30", ost: "rand", ohn: "2" };
 const getR = n => document.querySelector(`input[name="${n}"]:checked`)?.value ?? DEF[n];
 function setR(n, v) { const el = document.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; }
 for (const [n, opts] of Object.entries(GROUPS))
@@ -626,13 +767,13 @@ function openSetup(m) {
 let SCREEN = "home";
 function show(id, title = "") {
   SCREEN = id;
-  for (const s of ["home","setup","game","end","daily"]) $(s).classList.toggle("hide", s !== id);
+  for (const s of ["home","setup","game","end","daily","online"]) $(s).classList.toggle("hide", s !== id);
   $("back").classList.toggle("hide", id === "home");
   $("logo").classList.toggle("hide", id !== "home");
   $("barTitle").textContent = title;
   $("back").textContent = "←"; $("back").classList.add("icon"); delete $("back").dataset.sure;
   document.body.classList.remove("kb");
-  if (id === "home") { stopAll(); renderStats(); homeDaily(); document.documentElement.style.setProperty("--c", "var(--plum)"); }
+  if (id === "home") { stopAll(); renderStats(); homeDaily(); homeOnline(); document.documentElement.style.setProperty("--c", "var(--plum)"); }
   window.scrollTo(0, 0);
 }
 function stopAll() { clearInterval(tick); clearTimeout(botT); }
@@ -983,6 +1124,308 @@ function dDone() {
 }
 function openDaily() { stopAll(); dailyLoad(); show("daily", `Günlük #${D.day}`); $("dHint").textContent = ""; setOk($("dw"), $("dMsg"), ""); dRender(false); }
 
+/* ---------- çevrimiçi ---------- */
+const PROTOCOL = 1;
+const OSET = load("km-online", {});
+/* Oturum anahtarı sekmeye özel: her sekme ayrı oyuncu, yenileyince aynı oyuncu. */
+const tokenGet = () => { try { return sessionStorage.getItem("km-online-token") || undefined; } catch (e) { return undefined; } };
+const tokenSet = (t) => { try { sessionStorage.setItem("km-online-token", t); } catch (e) {} };
+const ONL = { sock: null, session: null, room: null, offset: 0, tick: null, server: "", ioFrom: "", lastTurnId: 0, lastWordKey: "", hint: null, quitSure: false, resume: false };
+function defaultServer() {
+  if (OSET.server) return OSET.server;
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname) || location.port === "3000";
+  return location.protocol.startsWith("http") && local ? location.origin : "http://localhost:3000";
+}
+const meId = () => ONL.session?.playerId;
+function connState(text, cls = "") { const el = $("oConn"); el.textContent = text; el.className = "conn " + cls; }
+function oMsg(id, text, cls = "err") { const el = $(id); el.textContent = text; el.className = "msg" + (text ? " " + cls : ""); }
+const newMoveId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+
+function loadIo(server) {
+  if (window.io && ONL.ioFrom === server) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = server.replace(/\/+$/, "") + "/socket.io/socket.io.min.js";
+    s.onload = () => { ONL.ioFrom = server; resolve(); };
+    s.onerror = () => { s.remove(); reject(new Error("load")); };
+    document.head.append(s);
+  });
+}
+async function onlineConnect(server = defaultServer()) {
+  ONL.server = server; $("oServer").value = server;
+  connState("Sunucuya bağlanılıyor…");
+  try { await loadIo(server); }
+  catch { connState(`Sunucuya ulaşılamadı (${server}). Sunucu açık mı?`, "off"); return; }
+  if (ONL.sock) { ONL.sock.removeAllListeners(); ONL.sock.close(); }
+  const sock = ONL.sock = window.io(server, { auth: (cb) => cb({ protocol: PROTOCOL, token: tokenGet() }), transports: ["websocket", "polling"] });
+  sock.on("connect", () => connState("Sunucuya bağlı", "on"));
+  sock.on("connect_error", () => connState(`Sunucuya bağlanılamıyor (${server}); tekrar deneniyor…`, "off"));
+  sock.on("disconnect", (reason) => { if (reason !== "io client disconnect") connState("Bağlantı koptu; yeniden bağlanılıyor…", "off"); });
+  sock.on("session", (info) => {
+    ONL.session = info; tokenSet(info.token); OSET.server = server; save("km-online", OSET);
+    if (!info.roomCode) { ONL.resume = false; ONL.room = null; onlineRender(); }
+  });
+  sock.on("room:state", (snap) => {
+    if (ONL.room && ONL.room.code === snap.code && snap.version < ONL.room.version) return;
+    ONL.offset = snap.serverTime - Date.now();
+    ONL.room = snap;
+    // Sayfa yenilendiyse ve oyuncu hâlâ bir odadaysa doğrudan odaya dön.
+    if (ONL.resume) { ONL.resume = false; if (SCREEN === "home") { openOnline(); return; } }
+    onlineRender();
+  });
+  sock.on("room:closed", ({ reason }) => {
+    ONL.room = null; onlineRender();
+    oMsg("oMsg", reason === "idle" ? "Oda uzun süre boş kaldığı için kapandı." : "Bağlantın uzun süre koptuğu için odadan çıkarıldın.");
+  });
+  sock.on("error", (e) => {
+    if (e.code === "SESSION_REPLACED") { sock.io.reconnection(false); connState("Bu oyun başka bir sekmede açıldı; orada devam et.", "off"); }
+    else connState(e.message, "off");
+  });
+}
+async function oSend(event, body = {}) {
+  if (!ONL.sock?.connected) return { ok: false, error: { code: "OFFLINE", message: "Sunucuya bağlı değilsin." } };
+  try { return await ONL.sock.timeout(6000).emitWithAck(event, body); }
+  catch { return { ok: false, error: { code: "TIMEOUT", message: "Sunucu yanıt vermedi; tekrar dene." } }; }
+}
+
+function openOnline(code) {
+  $("oName").value = $("oName").value || OSET.name || "";
+  if (code) $("oCode").value = code;
+  show("online", "Çevrimiçi");
+  if (!ONL.sock) onlineConnect(); else onlineRender();
+}
+function homeOnline() {
+  const r = ONL.room;
+  $("oDesc").textContent = r ? `Odadasın: ${r.code} · ${r.status === "playing" ? "maç sürüyor, dön" : "devam et"}` : "Oda kur ya da kodla katıl · herkes kendi telefonundan";
+}
+function oName() {
+  const name = $("oName").value.trim();
+  if (!name) { oMsg("oMsg", "Önce adını yaz."); $("oName").focus(); return null; }
+  OSET.name = name; save("km-online", OSET); return name;
+}
+
+function onlineRender() {
+  homeOnline();
+  if (SCREEN !== "online") return;
+  const r = ONL.room;
+  $("oEntry").classList.toggle("hide", !!r);
+  $("oLobby").classList.toggle("hide", !r || r.status !== "lobby");
+  $("oGame").classList.toggle("hide", !r || r.status === "lobby");
+  $("barTitle").textContent = r ? `Oda ${r.code}` : "Çevrimiçi";
+  if (!r) { clearInterval(ONL.tick); return; }
+  if (r.status === "lobby") { clearInterval(ONL.tick); renderLobby(r); } else renderOnlineGame(r);
+}
+
+const STN = { 0: "süresiz", 15: "15 sn", 30: "30 sn", 60: "60 sn" };
+function renderLobby(r) {
+  const me = meId(), host = r.hostId === me;
+  document.documentElement.style.setProperty("--c", "var(--plum)");
+  $("oCodeTiles").innerHTML = [...r.code].map((ch) => `<span class="tile">${esc(ch)}</span>`).join("");
+  $("oCodeTiles").setAttribute("aria-label", `Oda kodu ${[...r.code].join(" ")}`);
+  const s = r.settings;
+  $("oLobbyInfo").textContent = `${s.length} harf · hamle süresi ${STN[s.turnSeconds]} · ipucu ${s.hintsPerPlayer} · başlangıç ${s.startMode === "random" ? "rastgele" : "ilk oyuncu seçer"} · en fazla ${r.maxPlayers} kişi`;
+  $("oMembers").innerHTML = r.members.map((m, i) => `<li><i style="background:${COLORS[i]}"></i>${esc(m.name)}${m.playerId === me ? " (sen)" : ""}<em>${m.isHost ? "ev sahibi" : ""}${m.connected ? "" : (m.isHost ? " · " : "") + "bağlantı yok"}</em></li>`).join("");
+  const ready = r.members.filter((m) => m.connected).length;
+  $("oStart").classList.toggle("hide", !host);
+  $("oStart").disabled = ready < 2;
+  $("oWait").textContent = host
+    ? (ready < 2 ? "Arkadaşların kodla katılınca maçı başlatabilirsin (en az 2 kişi)." : `${ready} kişi hazır. İstediğin zaman başlat.`)
+    : "Ev sahibinin maçı başlatmasını bekliyorsun.";
+}
+
+function elimText(e, nameOf, me) {
+  const n = nameOf(e.playerId), w = up(e.word || "");
+  if (e.reason === "stuck") return e.playerId === me ? `Kilit! ${nameOf(e.by)}, ${w} ile seni kilitledi.` : `Kilit! ${nameOf(e.by)}, ${w} ile ${n} oyuncusunu kilitledi.`;
+  if (e.reason === "timeout") return e.playerId === me ? "Süren doldu, elendin." : `${n} elendi: süresi doldu.`;
+  if (e.reason === "quit") return e.playerId === me ? "Pes ettin." : `${n} pes etti.`;
+  return e.playerId === me ? "Bağlantın koptuğu için elendin." : `${n} elendi: bağlantısı koptu.`;
+}
+
+function renderOnlineGame(r) {
+  const g = r.game, me = meId();
+  setLen(g.settings.length);
+  const idx = new Map(g.players.map((p, i) => [p.id, i]));
+  const nameOf = (id) => g.players.find((p) => p.id === id)?.name ?? "?";
+  const mine = g.players.find((p) => p.id === me);
+  const playing = g.status === "playing";
+  const myTurn = playing && g.turnPlayerId === me && !!mine?.alive;
+  const turnIdx = idx.get(g.turnPlayerId) ?? 0;
+  const winIdx = idx.get(g.winnerId);
+  document.documentElement.style.setProperty("--c", playing ? COLORS[turnIdx] : winIdx !== undefined ? COLORS[winIdx] : "var(--mute)");
+
+  // Sıra ve süre
+  $("oPlayArea").classList.toggle("hide", !playing);
+  if (playing) {
+    $("oWho").textContent = myTurn ? "Sıra sende" : `Sıra ${loc(nameOf(g.turnPlayerId))}`;
+    $("oSub").textContent = !mine?.alive ? "Elendin; maçı izliyorsun." : myTurn ? (g.currentWord ? "Bir taşı değiştir." : "Başlangıç kelimesini sen seç.") : "Rakibin düşünüyor…";
+  }
+  clearInterval(ONL.tick);
+  const tm = $("oTimer");
+  if (playing && r.turnDeadline) {
+    tm.classList.remove("hide");
+    const total = g.settings.turnSeconds * 1000;
+    const upd = () => {
+      const left = Math.max(0, r.turnDeadline - (Date.now() + ONL.offset));
+      const pct = Math.min(100, (left / total) * 100);
+      $("oBar").style.width = pct.toFixed(1) + "%"; tm.setAttribute("aria-valuenow", Math.round(pct));
+      const low = left < 5000; tm.classList.toggle("low", low); $("oSecs").classList.toggle("low", low);
+      $("oSecs").textContent = `${Math.ceil(left / 1000)} sn`;
+    };
+    upd(); ONL.tick = setInterval(upd, 200);
+  } else { tm.classList.add("hide"); $("oSecs").textContent = ""; }
+
+  // Bildirim: son hamleden sonra gerçekleşen elemeler
+  let lastPlayed = -1, lastElim = -1;
+  g.chain.forEach((c, i) => { if (c.kind === "word" && c.by) lastPlayed = i; if (c.kind === "elimination") lastElim = i; });
+  let notice = "";
+  if (playing && lastElim > lastPlayed) {
+    const elims = g.chain.slice(lastPlayed + 1).filter((c) => c.kind === "elimination");
+    const start = g.chain.slice(lastElim + 1).find((c) => c.kind === "word" && !c.by);
+    notice = elims.map((e) => elimText(e, nameOf, me)).join(" ")
+      + (start ? ` Yeni tur ${up(start.word)} ile başlıyor.` : g.currentWord ? "" : " Yeni turun kelimesini sıradaki seçecek.")
+      + ` Sıra ${g.turnPlayerId === me ? "sende" : loc(nameOf(g.turnPlayerId))}.`;
+  }
+  $("oNotice").textContent = notice; $("oNotice").classList.toggle("hide", !notice);
+
+  // Taşlar: değişen taş yalnızca yeni hamlede hareket eder
+  const lastWordEntry = [...g.chain].reverse().find((c) => c.kind === "word");
+  const wordKey = `${g.round}:${g.currentWord}`;
+  const anim = wordKey !== ONL.lastWordKey; ONL.lastWordKey = wordKey;
+  if (g.turnId !== ONL.lastTurnId) { ONL.hint = null; }
+  const hintPos = ONL.hint && ONL.hint.turnId === g.turnId ? ONL.hint.position : -1;
+  $("oBoard").innerHTML = g.currentWord ? tiles(g.currentWord, { ch: lastWordEntry && lastWordEntry.by ? lastWordEntry.changed : -1, hint: hintPos, anim }) : empties(L, "?");
+  $("oBoard").setAttribute("aria-label", g.currentWord ? `Mevcut kelime: ${spoken(g.currentWord)}` : "Henüz kelime yok");
+
+  // Giriş
+  $("oInput").classList.toggle("hide", !playing || !mine?.alive);
+  const inp = $("ow");
+  inp.maxLength = L; inp.readOnly = !myTurn; $("oSend").disabled = !myTurn;
+  inp.placeholder = myTurn ? "_".repeat(L) : "Sıranı bekle…";
+  if (g.turnId !== ONL.lastTurnId) {
+    inp.value = ""; inp.removeAttribute("aria-invalid"); $("oHintLine").textContent = "";
+    if (!myTurn) oMsg("oGameMsg", "");
+    previewInto($("oPrev"), "", g.currentWord, L);
+    ONL.lastTurnId = g.turnId; ONL.quitSure = false; $("oQuit").textContent = "Pes et";
+    if (myTurn) inp.focus({ preventScroll: true });
+  }
+  const left = mine?.hintsLeft ?? 0;
+  $("oHint").classList.toggle("hide", !g.settings.hintsPerPlayer);
+  $("oHint").textContent = `İpucu (${left})`;
+  $("oHint").disabled = !myTurn || !g.currentWord || left <= 0 || (ONL.hint?.turnId === g.turnId && ONL.hint.level >= 2);
+  $("oCount").textContent = g.players.length > 2 ? `${g.players.filter((p) => p.alive).length} oyuncu kaldı` : "";
+
+  // Oyuncular ve merdiven
+  const conn = new Map(r.members.map((m) => [m.playerId, m.connected]));
+  $("oChips").innerHTML = g.players.map((p, i) => `<li class="${p.id === g.turnPlayerId && playing ? "on" : ""}${p.alive ? "" : " out"}"><i style="background:${COLORS[i]}"></i>${esc(p.name)}${p.id === me ? " (sen)" : ""}${!p.alive ? " <em>elendi</em>" : conn.get(p.id) === false ? " <em>bağlantı yok</em>" : p.id === g.turnPlayerId && playing ? " <em>sırada</em>" : ""}</li>`).join("");
+  const names = g.players.map((p) => p.name);
+  const chain = g.chain.map((c) => c.kind === "word" ? { w: c.word, p: c.by ? idx.get(c.by) : -1, ch: c.changed } : { sys: elimText(c, nameOf, me) });
+  $("oLadder").innerHTML = ladderHTML(chain, names);
+  $("oHistN").textContent = `${g.chain.filter((c) => c.kind === "word").length} basamak`;
+
+  // Maç sonu
+  $("oResult").classList.toggle("hide", playing);
+  if (!playing) {
+    const host = r.hostId === me;
+    $("oWin").textContent = g.winnerId === me ? "Kazandın!" : g.winnerId ? `${nameOf(g.winnerId)} kazandı!` : "Kazanan yok";
+    const lastE = g.eliminations[g.eliminations.length - 1];
+    $("oWhy").textContent = lastE ? elimText(lastE, nameOf, me) : "";
+    $("oRematch").disabled = !host;
+    $("oRematchInfo").textContent = host ? "Rövanşta ilk sıra bir sonraki oyuncuya geçer." : "Rövanşı ev sahibi başlatabilir.";
+    const box = $("oMissed"), m = g.missed;
+    box.classList.toggle("hide", !m);
+    if (m) {
+      const self = m.playerId === me, n = nameOf(m.playerId);
+      box.style.setProperty("--c", COLORS[idx.get(m.playerId) ?? 0]);
+      if (!m.total) {
+        $("oMissedT").textContent = self ? `${abl(m.word)} hamle yoktu` : `${n} için ${abl(m.word)} hamle yoktu`;
+        $("oMissedP").textContent = "Bu kelimeden tek taşla yapılabilecek kullanılmamış kelime kalmamıştı; kilitlendi.";
+        $("oMissedL").innerHTML = "";
+      } else {
+        $("oMissedT").textContent = self ? `${abl(m.word)} şunları yazabilirdin` : `${n}, ${abl(m.word)} şunları yazabilirdi`;
+        $("oMissedP").textContent = `Toplam ${m.total} seçenek vardı${m.total > m.options.length ? `; en bilinen ${m.options.length} tanesi aşağıda` : ""}. Anlamı için kelimeye dokun.`;
+        $("oMissedL").innerHTML = m.options.map((x) => `<li><a class="tiles sm" href="${tdk(x)}" target="_blank" rel="noopener" aria-label="${esc(up(x))}; anlamı TDK Sözlük'te açılır">${tiles(x, { ch: diffIdx(x, m.word) })}</a></li>`).join("");
+      }
+    }
+  }
+}
+
+async function oPlay(e) {
+  e.preventDefault();
+  const r = ONL.room, g = r?.game;
+  if (!g || g.status !== "playing" || g.turnPlayerId !== meId()) return;
+  const v = norm($("ow").value);
+  const used = new Set(g.chain.flatMap((c) => (c.kind === "word" ? [c.word] : [])));
+  const local = shapeErr(v, g.currentWord, L) || (used.has(v) ? `${up(v)} bu maçta zaten kullanıldı.` : null) || (!DICT.has(v) ? `${up(v)} sözlükte yok.` : null);
+  if (local) { setErr($("ow"), $("oGameMsg"), $("oForm"), local); return; }
+  $("oSend").disabled = true;
+  const res = await oSend("move:play", { turnId: g.turnId, word: v, clientMoveId: newMoveId() });
+  if (!res.ok) { $("oSend").disabled = false; setErr($("ow"), $("oGameMsg"), $("oForm"), res.error.message); return; }
+  setOk($("ow"), $("oGameMsg"), `${up(v)} kabul edildi.`);
+}
+async function oHint() {
+  const g = ONL.room?.game; if (!g) return;
+  const res = await oSend("move:hint", { turnId: g.turnId });
+  if (!res.ok) { oMsg("oGameMsg", res.error.message); return; }
+  const h = res.data;
+  ONL.hint = { turnId: g.turnId, level: h.level, position: h.position };
+  const typed = $("ow").value;
+  renderOnlineGame(ONL.room); $("ow").value = typed;
+  $("oHintLine").textContent = h.level === 1 ? `İpucu: ${h.position + 1}. taşı değiştir; ${h.optionCount} seçenek var.` : `İpucu: ${up(h.word)} olabilir.`;
+}
+async function oQuit() {
+  if (!ONL.quitSure) { ONL.quitSure = true; $("oQuit").textContent = "Emin misin? Tekrar bas"; setTimeout(() => { ONL.quitSure = false; $("oQuit").textContent = "Pes et"; }, 3000); return; }
+  ONL.quitSure = false;
+  const res = await oSend("move:quit");
+  if (!res.ok) oMsg("oGameMsg", res.error.message);
+}
+async function oLeave() {
+  const res = await oSend("room:leave");
+  if (!res.ok && res.error.code !== "NOT_IN_ROOM") { oMsg("oLobbyMsg", res.error.message); return; }
+  ONL.room = null; onlineRender();
+}
+async function oCopy(text, label) {
+  try { await navigator.clipboard.writeText(text); $("oCopyNote").textContent = `${label} kopyalandı.`; }
+  catch { $("oCopyNote").textContent = text; }
+}
+
+$("oGo").addEventListener("click", () => openOnline());
+$("oCreate").addEventListener("click", async () => {
+  const name = oName(); if (!name) return;
+  oMsg("oMsg", "");
+  const res = await oSend("room:create", {
+    name, maxPlayers: +getR("omp"),
+    settings: { length: +getR("oln"), turnSeconds: +getR("otm"), hintsPerPlayer: +getR("ohn"), startMode: getR("ost") === "pick" ? "pick" : "random" },
+  });
+  if (!res.ok) { oMsg("oMsg", res.error.message); return; }
+  ONL.room = res.data; onlineRender();
+});
+$("oJoinForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = oName(); if (!name) return;
+  const code = $("oCode").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(code)) { oMsg("oMsg", "Oda kodu 5 karakter olmalı."); return; }
+  oMsg("oMsg", "");
+  const res = await oSend("room:join", { code, name });
+  if (!res.ok) { oMsg("oMsg", res.error.message); return; }
+  ONL.room = res.data; onlineRender();
+});
+$("oServerForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("oServer").value.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\/.+/.test(v)) { oMsg("oMsg", "Adres http:// ya da https:// ile başlamalı."); return; }
+  OSET.server = v; save("km-online", OSET); ONL.room = null; onlineConnect(v);
+});
+$("oStart").addEventListener("click", async () => { const res = await oSend("game:start"); if (!res.ok) oMsg("oLobbyMsg", res.error.message); });
+$("oRematch").addEventListener("click", async () => { const res = await oSend("game:rematch"); if (!res.ok) $("oRematchInfo").textContent = res.error.message; });
+$("oLeave").addEventListener("click", oLeave);
+$("oLeave2").addEventListener("click", oLeave);
+$("oCopyCode").addEventListener("click", () => oCopy(ONL.room?.code ?? "", "Kod"));
+$("oCopyLink").addEventListener("click", () => oCopy(`${location.origin}${location.pathname}?oda=${ONL.room?.code ?? ""}`, "Davet linki"));
+$("oForm").addEventListener("submit", oPlay);
+$("ow").addEventListener("input", () => { $("ow").removeAttribute("aria-invalid"); previewInto($("oPrev"), $("ow").value, ONL.room?.game?.currentWord, L); });
+$("oHint").addEventListener("click", oHint);
+$("oQuit").addEventListener("click", oQuit);
+
 /* ---------- nasıl oynanır ---------- */
 let TS = 0;
 const T4 = new Set(RAW[4].all.split(" "));
@@ -1027,13 +1470,13 @@ function tutClose() {
 /* ---------- klavye algılama (iOS: görsel alan, Android: sayfa küçülür) ---------- */
 const vv = window.visualViewport;
 function kbCheck() {
-  const typing = document.activeElement && (document.activeElement.id === "w" || document.activeElement.id === "dw");
+  const typing = document.activeElement && ["w", "dw", "ow"].includes(document.activeElement.id);
   const h = vv ? vv.height : window.innerHeight, sh = window.screen?.height || h;
-  const open = typing && (SCREEN === "game" || SCREEN === "daily") && h < sh * 0.7;
+  const open = typing && (SCREEN === "game" || SCREEN === "daily" || SCREEN === "online") && h < sh * 0.7;
   const was = document.body.classList.contains("kb");
   document.body.classList.toggle("kb", open);
   if (open && !was) requestAnimationFrame(() => {
-    const top = $(SCREEN === "game" ? "game" : "daily");
+    const top = $(SCREEN === "game" ? "game" : SCREEN === "online" ? "oGame" : "daily");
     window.scrollTo({ top: top.getBoundingClientRect().top + window.scrollY - 4 });
   });
 }
@@ -1076,7 +1519,12 @@ $("tut").addEventListener("click", e => { if (e.target === $("tut")) tutClose();
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tut").classList.contains("hide")) tutClose(); });
 $("foot").innerHTML = `Sözlük: TDK tabanlı iki açık kelime listesinden, özel isimleri ayıklanmış kök kelimeler (${[3,4,5,6].map(n => `${n} harf: ${RAW[n].all.split(" ").length.toLocaleString("tr-TR")}`).join(", ")}). Çekimli haller kabul edilmez. Kelime anlamları <a href="https://sozluk.gov.tr" target="_blank" rel="noopener">TDK Sözlük</a>'te açılır.`;
 show("home");
-if (!load("km-tut", 0)) tutShow(0);
+const invite = new URLSearchParams(location.search).get("oda");
+if (invite && /^[A-Za-z0-9]{5}$/.test(invite)) { save("km-tut", 1); openOnline(invite.toUpperCase()); }
+else {
+  if (tokenGet()) { ONL.resume = true; onlineConnect(); }
+  if (!load("km-tut", 0)) tutShow(0);
+}
 }
 </script>
 </body>
