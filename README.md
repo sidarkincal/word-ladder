@@ -11,6 +11,7 @@
 - **Bilgisayara karşı:** Tek başına; kolay, orta ya da zor rakip.
 - **Arkadaşlarla:** 2–6 kişi, aynı telefonda sırayla. Takılan, pes eden ya da süresi biten elenir; son kalan kazanır.
 - **Günlük bulmaca:** Herkese aynı başlangıç ve hedef kelime. Hedefe en az hamleyle ulaş, seriyi bozma.
+- **Çevrimiçi:** 2–6 kişi farklı cihazlardan; biri oda kurar, diğerleri oda kodu ya da davet linkiyle katılır.
 
 ## Kurallar
 
@@ -37,10 +38,13 @@ Kelimeler TDK tabanlı iki açık listeden alınmış, özel isimleri ayıklanm�
 
 Kurulum gerekmez: `index.html` dosyasını tarayıcıda açman yeterli. Sözlük dosyanın içine gömülüdür.
 
-## Çevrimiçi çok oyunculu mod (geliştiriliyor)
+## Çevrimiçi çok oyunculu mod
+
+Sunucu Render'da yayında: **https://kelime-merdiveni.onrender.com**. Oyunu GitHub Pages'ten açtığında Çevrimiçi modu bu sunucuya bağlanır.
+Ücretsiz planda sunucu 15 dakika kullanılmazsa uyur; ilk bağlantı yaklaşık bir dakika sürebilir.
 
 Gerçek zamanlı çok oyunculu altyapı `packages/core` (kurallar) ve `apps/server` (NestJS + socket.io) altında.
-Şimdilik tek sunucu ve bellek içi odalarla çalışıyor. Denemek için:
+Şimdilik tek sunucu ve bellek içi odalarla çalışıyor. Kendi bilgisayarında denemek için:
 
 ```bash
 npm install && npm run build && npm start
@@ -49,6 +53,6 @@ npm install && npm run build && npm start
 Sonra **http://localhost:3000** → **Çevrimiçi** → oda kur; ikinci bir sekmeden kodla katıl.
 `npm test` kural ve uçtan uca testleri, `npm run demo` botların sunucu üzerinden birbirine karşı oynadığı maçı çalıştırır.
 
-İnternette yayınlamak için depoda Render ayarı (`render.yaml`) var; adımlar [docs/ONLINE.md](docs/ONLINE.md#renderda-yayınlama) içinde.
+Render ayarı `render.yaml` dosyasında; kurulum adımları [docs/ONLINE.md](docs/ONLINE.md#renderda-yayınlama) içinde.
 
 Protokol, ortam değişkenleri ve eşzamanlılık garantileri: [docs/ONLINE.md](docs/ONLINE.md)
