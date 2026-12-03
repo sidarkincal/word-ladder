@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 /**
  * Yerel geliştirme için: deponun kökündeki index.html'i (tarayıcı oyunu) `/` adresinde sunar.
- * Böylece http://localhost:3000 açıldığında oyun aynı sunucuya bağlanır. Dosya yoksa (ör. Docker imajı) 404.
+ * Böylece http://localhost:3000 açıldığında oyun aynı sunucuya bağlanır. Docker imajında da /app/index.html olarak bulunur; dosya yoksa 404.
  * Farklı bir dosya için WEB_INDEX ortam değişkeni verilebilir.
  */
 const INDEX = process.env.WEB_INDEX ?? fileURLToPath(new URL("../../../../index.html", import.meta.url));
