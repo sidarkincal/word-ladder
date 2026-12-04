@@ -136,6 +136,8 @@ a{color:inherit}
 .tbar i{display:block;height:100%;width:100%;background:var(--c);border-radius:5px;transition:width .2s linear}
 .tbar.low i{background:var(--bad)}
 .tbar.paused i{background:var(--line)}
+.invbar{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#fff;border-left:5px solid var(--yellowEdge);font-weight:700;font-size:15px}
+.invbar .linkbtn{display:block;padding:6px 0 0;min-height:36px;color:var(--plum)}
 .notice{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff;border-left:5px solid var(--bad);font-weight:700;font-size:15px}
 .prev{min-height:34px}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
@@ -498,6 +500,7 @@ body.kb .dtop{padding:8px 12px}
 <!-- ÇEVRİMİÇİ -->
 <section id="online" class="hide" aria-label="Çevrimiçi">
   <p class="conn" id="oConn" role="status"></p>
+  <div class="invbar hide" id="oInvite" role="status"><span id="oInviteText"></span><button class="linkbtn" id="oInviteGo" type="button"></button></div>
 
   <div id="oEntry">
     <div class="field"><label class="lab" for="oName">Adın</label><input class="txt" id="oName" maxlength="14" autocomplete="off" placeholder="Örneğin Ece"></div>
@@ -1130,7 +1133,7 @@ const OSET = load("km-online", {});
 /* Oturum anahtarı sekmeye özel: her sekme ayrı oyuncu, yenileyince aynı oyuncu. */
 const tokenGet = () => { try { return sessionStorage.getItem("km-online-token") || undefined; } catch (e) { return undefined; } };
 const tokenSet = (t) => { try { sessionStorage.setItem("km-online-token", t); } catch (e) {} };
-const ONL = { sock: null, session: null, room: null, offset: 0, tick: null, server: "", ioFrom: "", lastTurnId: 0, lastWordKey: "", hint: null, quitSure: false, resume: false };
+const ONL = { sock: null, session: null, room: null, offset: 0, tick: null, server: "", ioFrom: "", lastTurnId: 0, lastWordKey: "", hint: null, quitSure: false, resume: false, invite: null };
 // İnternetteki sunucu (Render). GitHub Pages'ten açılan oyun buna bağlanır.
 const PUBLIC_SERVER = "https://kelime-merdiveni.onrender.com";
 function defaultServer() {
@@ -1214,6 +1217,27 @@ function oName() {
   OSET.name = name; save("km-online", OSET); return name;
 }
 
+// Davet linki açıldığında oyuncu zaten başka bir odadaysa (aynı sekmede kayıtlı oturum) bunu söyle.
+function renderInvite(r) {
+  if (ONL.invite && r && r.code === ONL.invite) ONL.invite = null;
+  const show = !!(ONL.invite && r);
+  $("oInvite").classList.toggle("hide", !show);
+  if (!show) return;
+  $("oInviteText").textContent = `Davet linki ${ONL.invite} odası için, ama sen hâlâ ${r.code} odasındasın.`;
+  $("oInviteGo").textContent = r.status === "playing" ? `Maçtan çekil ve ${ONL.invite} odasına katıl` : `Bu odadan çık ve ${ONL.invite} odasına katıl`;
+}
+async function oInviteJoin() {
+  const code = ONL.invite; if (!code) return;
+  const me = ONL.room?.members.find(m => m.playerId === meId());
+  const name = $("oName").value.trim() || OSET.name || me?.name || "";
+  if (!name) { oMsg("oLobbyMsg", "Önce adını yaz."); return; }
+  const left = await oSend("room:leave");
+  if (!left.ok && left.error.code !== "NOT_IN_ROOM") { oMsg("oLobbyMsg", left.error.message); return; }
+  ONL.room = null; ONL.invite = null; $("oCode").value = code; onlineRender();
+  const res = await oSend("room:join", { code, name });
+  if (!res.ok) { oMsg("oMsg", res.error.message); return; }
+  ONL.room = res.data; onlineRender();
+}
 function onlineRender() {
   homeOnline();
   if (SCREEN !== "online") return;
@@ -1222,6 +1246,7 @@ function onlineRender() {
   $("oLobby").classList.toggle("hide", !r || r.status !== "lobby");
   $("oGame").classList.toggle("hide", !r || r.status === "lobby");
   $("barTitle").textContent = r ? `Oda ${r.code}` : "Çevrimiçi";
+  renderInvite(r);
   if (!r) { clearInterval(ONL.tick); return; }
   if (r.status === "lobby") { clearInterval(ONL.tick); renderLobby(r); } else renderOnlineGame(r);
 }
@@ -1407,7 +1432,7 @@ $("oCreate").addEventListener("click", async () => {
     settings: { length: +getR("oln"), turnSeconds: +getR("otm"), hintsPerPlayer: +getR("ohn"), startMode: getR("ost") === "pick" ? "pick" : "random" },
   });
   if (!res.ok) { oMsg("oMsg", res.error.message); return; }
-  ONL.room = res.data; onlineRender();
+  ONL.room = res.data; ONL.invite = null; onlineRender();
 });
 $("oJoinForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1417,7 +1442,7 @@ $("oJoinForm").addEventListener("submit", async (e) => {
   oMsg("oMsg", "");
   const res = await oSend("room:join", { code, name });
   if (!res.ok) { oMsg("oMsg", res.error.message); return; }
-  ONL.room = res.data; onlineRender();
+  ONL.room = res.data; ONL.invite = null; onlineRender();
 });
 $("oServerForm").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -1429,6 +1454,7 @@ $("oStart").addEventListener("click", async () => { const res = await oSend("gam
 $("oRematch").addEventListener("click", async () => { const res = await oSend("game:rematch"); if (!res.ok) $("oRematchInfo").textContent = res.error.message; });
 $("oLeave").addEventListener("click", oLeave);
 $("oLeave2").addEventListener("click", oLeave);
+$("oInviteGo").addEventListener("click", oInviteJoin);
 $("oCopyCode").addEventListener("click", () => oCopy(ONL.room?.code ?? "", "Kod"));
 $("oCopyLink").addEventListener("click", () => oCopy(`${location.origin}${location.pathname}?oda=${ONL.room?.code ?? ""}`, "Davet linki"));
 $("oForm").addEventListener("submit", oPlay);
@@ -1530,7 +1556,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tut").
 $("foot").innerHTML = `Sözlük: TDK tabanlı iki açık kelime listesinden, özel isimleri ayıklanmış kök kelimeler (${[3,4,5,6].map(n => `${n} harf: ${RAW[n].all.split(" ").length.toLocaleString("tr-TR")}`).join(", ")}). Çekimli haller kabul edilmez. Kelime anlamları <a href="https://sozluk.gov.tr" target="_blank" rel="noopener">TDK Sözlük</a>'te açılır.`;
 show("home");
 const invite = new URLSearchParams(location.search).get("oda");
-if (invite && /^[A-Za-z0-9]{5}$/.test(invite)) { save("km-tut", 1); openOnline(invite.toUpperCase()); }
+if (invite && /^[A-Za-z0-9]{5}$/.test(invite)) {
+  // Kodu adres çubuğundan kaldır: yenilemede ya da oda değişince eski davet tekrar uygulanmasın.
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  ONL.invite = invite.toUpperCase();
+  save("km-tut", 1); openOnline(ONL.invite);
+}
 else {
   if (tokenGet()) { ONL.resume = true; onlineConnect(); }
   if (!load("km-tut", 0)) tutShow(0);
